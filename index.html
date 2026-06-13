@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow — Kelola Tugas Harian Anda</title>
+  <meta name="description" content="Aplikasi To-Do List modern dengan desain premium, visual glassmorphism, visualisasi progres, prioritas, kategori, dan animasi interaktif. Ready untuk deploy ke Vercel.">
+  
+  <!-- Google Fonts - Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  
+  <!-- CSS Link -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <!-- Ambient Background Blobs -->
+  <div class="ambient-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- Header Section -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-area">
+          <div class="logo-icon">
+            <i data-lucide="check-square"></i>
+          </div>
+          <h1>TaskFlow</h1>
+        </div>
+        <p class="greeting" id="greeting">Selamat Hari Produktif!</p>
+        <p class="current-date" id="current-date">Sabtu, 13 Juni 2026</p>
+      </div>
+      <div class="header-right">
+        <!-- Theme Switcher -->
+        <button id="theme-toggle" class="icon-btn" aria-label="Ganti Tema">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Layout -->
+    <main class="main-layout">
+      <!-- Left Column: Add Task Form & Statistics -->
+      <section class="control-column">
+        <!-- Progress Analytics Card -->
+        <div class="glass-card stats-card">
+          <div class="stats-header">
+            <h3>Progres Hari Ini</h3>
+            <span class="stats-percentage" id="stats-percent">0%</span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+          </div>
+          <p class="stats-summary" id="stats-summary">Mulai hari Anda dengan menambahkan tugas baru!</p>
+        </div>
+
+        <!-- Add Task Form -->
+        <div class="glass-card form-card">
+          <h2 class="card-title">
+            <i data-lucide="plus-circle" class="title-icon"></i>
+            Tambah Tugas Baru
+          </h2>
+          <form id="task-form">
+            <div class="form-group">
+              <label for="task-title">Judul Tugas</label>
+              <input type="text" id="task-title" placeholder="Misal: Belajar Deployment Vercel..." required maxlength="80">
+            </div>
+            
+            <div class="form-group">
+              <label for="task-desc">Catatan / Deskripsi (Opsional)</label>
+              <textarea id="task-desc" placeholder="Tulis rincian atau catatan tugas di sini..." rows="3" maxlength="200"></textarea>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="task-category">Kategori</label>
+                <div class="custom-select-wrapper">
+                  <select id="task-category">
+                    <option value="Pekerjaan">💼 Pekerjaan</option>
+                    <option value="Pribadi" selected>👤 Pribadi</option>
+                    <option value="Belanja">🛒 Belanja</option>
+                    <option value="Kesehatan">❤️ Kesehatan</option>
+                    <option value="Edukasi">🎓 Edukasi</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="task-priority">Prioritas</label>
+                <div class="custom-select-wrapper">
+                  <select id="task-priority">
+                    <option value="Rendah">🟢 Rendah</option>
+                    <option value="Sedang" selected>🟡 Sedang</option>
+                    <option value="Tinggi">🔴 Tinggi</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="task-duedate">Batas Waktu (Due Date)</label>
+              <input type="date" id="task-duedate">
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="add-task-btn">
+              <span>Tambah Tugas</span>
+              <i data-lucide="plus"></i>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Right Column: Task List, Filters & Search -->
+      <section class="list-column">
+        <!-- Search & Filter Controls -->
+        <div class="glass-card search-filter-card">
+          <div class="search-box">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="search-input" placeholder="Cari tugas Anda...">
+            <button id="clear-search" class="clear-search-btn" style="display:none">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+
+          <div class="filter-controls">
+            <!-- Filter Tabs -->
+            <div class="filter-tabs">
+              <button class="filter-tab active" data-filter="all">Semua</button>
+              <button class="filter-tab" data-filter="active">Aktif</button>
+              <button class="filter-tab" data-filter="completed">Selesai</button>
+            </div>
+
+            <!-- Sorting Select -->
+            <div class="sort-wrapper">
+              <label for="sort-select" class="sort-label">
+                <i data-lucide="arrow-up-down"></i>
+                Urutkan:
+              </label>
+              <select id="sort-select">
+                <option value="newest">Terbaru</option>
+                <option value="duedate">Batas Waktu</option>
+                <option value="priority">Prioritas</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Task List Area -->
+        <div class="tasks-container" id="tasks-container">
+          <!-- Tasks will be dynamically injected here by app.js -->
+        </div>
+
+        <!-- Task List Summary / Footer Controls -->
+        <div class="list-footer-stats" id="list-footer-stats">
+          <span class="active-count" id="active-count">0 tugas tersisa</span>
+          <button id="clear-completed-btn" class="btn btn-secondary btn-sm">
+            <i data-lucide="trash-2"></i>
+            <span>Hapus Semua Selesai</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- JS Script Link -->
+  <script src="app.js"></script>
+</body>
+</html>
